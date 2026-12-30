@@ -441,22 +441,17 @@ public class SAXExcelParser {
             //行开始
             if (qName.equals("row")) {
                 String rowNum = attributes.getValue("r");
-                //判断空行
+                // 仅补两条实际行之间缺失的行，和实际行一样按各自行号跳过表头。
                 if (lastRowid != null) {
-                    //与上一行相差2, 说明中间有空行
-                    int gap = Integer.parseInt(rowNum) - Integer.parseInt(lastRowid);
-                    if (gap > 1) {
-                        gap -= 1;
-                        while (gap > 0) {
-                            if (this.beginRowNum < Integer.valueOf(rowNum)-1) {
-                                rowHandler.accept(sheetIndex, Integer.parseInt(rowNum)-1, new ArrayList<>());
-                            }
-                            gap--;
+                    int currentRowNum = Integer.parseInt(rowNum);
+                    for (int missingRow = Integer.parseInt(lastRowid) + 1; missingRow < currentRowNum; missingRow++) {
+                        if (missingRow > this.beginRowNum) {
+                            rowHandler.accept(sheetIndex, missingRow, new ArrayList<>());
                         }
                     }
                 }
 
-                lastRowid = attributes.getValue("r");
+                lastRowid = rowNum;
                 currentRow = new ArrayList<>();
             }
             if (qName.equals("c")) {
